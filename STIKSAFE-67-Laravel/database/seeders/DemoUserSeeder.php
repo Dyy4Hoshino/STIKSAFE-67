@@ -11,10 +11,10 @@ class DemoUserSeeder extends Seeder
     public function run(): void
     {
         User::query()->updateOrCreate(
-            ['email' => 'userstiksafe@stiksafe.local'],
+            ['email' => 'userstiksafe@gmail.com'],
             [
-                'name' => 'User STIKSAFE',
-                'password' => Hash::make('UserStikSafe2026!'),
+                'name' => 'userstiksafe',
+                'password' => Hash::make('stiksafe.user'),
                 'role' => 'user',
                 'status' => 'active',
                 'email_verified_at' => now(),
