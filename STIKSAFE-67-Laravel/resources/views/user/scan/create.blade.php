@@ -36,7 +36,7 @@
                         <h2>Unggah Berkas</h2>
                         <p class="muted">Analisis ciri statis PE binary &amp; aturan format dokumen (PDF, Office, Skrip).</p>
                     </div>
-                    <span class="badge-tag">Maks 25 MB</span>
+                    <span class="badge-tag">Maks {{ $maxFileSizeMb ?? 25 }} MB</span>
                 </div>
 
                 <form method="post" action="{{ route('scan.store') }}" enctype="multipart/form-data" id="scan-form">
@@ -51,10 +51,11 @@
                         <strong id="drop-title" class="drop-title">Tarik &amp; lepaskan file di sini</strong>
                         <span class="muted drop-sub" id="file-name">atau <span class="drop-link">telusuri file dari perangkat</span></span>
                     </label>
+                    <p id="client-file-error" class="error client-file-error" role="alert" hidden></p>
                     @error('file')<p class="error" style="margin-top:10px">{{ $message }}</p>@enderror
 
                     <div class="form-actions">
-                        <button class="btn primary btn-submit" type="submit">Mulai Pemindaian File →</button>
+                        <button class="btn primary btn-submit" id="scan-submit-btn" type="submit">Mulai Pemindaian File →</button>
                     </div>
                 </form>
             </div>
@@ -115,7 +116,7 @@
                         <span class="aside-spec-icon"><span class="material-symbols-outlined" style="font-size:18px">hard_drive</span></span>
                         <div>
                             <span class="feat-label">BATASAN BERKAS</span>
-                            <strong class="feat-val">Maksimum 25 MB</strong>
+                            <strong class="feat-val">Maksimum {{ $maxFileSizeMb ?? 25 }} MB</strong>
                         </div>
                     </div>
                 </div>
@@ -255,6 +256,11 @@
 }
 .drop-zone:hover, .drop-zone.dragover { border-color: #a33900; background: #fff9f6; }
 .drop-zone.selected { border-color: #006948; border-style: solid; background: #ecfdf5; }
+.drop-zone.invalid { border-color: #ba1a1a !important; border-style: solid; background: #fef2f2 !important; }
+body.dark-mode .drop-zone.invalid { border-color: #f87171 !important; background: #2d1215 !important; }
+.client-file-error { margin: 10px 0 0; font-size: 13px; font-weight: 600; color: #ba1a1a; }
+body.dark-mode .client-file-error { color: #fca5a5; }
+.btn-submit:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
 .file-hidden { display: none; }
 .drop-icon-wrap {
     width: 52px;
@@ -358,25 +364,77 @@ function switchTab(type) {
 }
 
 (() => {
+    const MAX_MB = {{ (int) ($maxFileSizeMb ?? 25) }};
+    const MAX_BYTES = MAX_MB * 1024 * 1024;
+    const scanForm = document.getElementById('scan-form');
     const dropArea = document.getElementById('drop-area');
     const fileInput = document.getElementById('file');
     const fileName = document.getElementById('file-name');
     const dropTitle = document.getElementById('drop-title');
     const dropIcon = document.getElementById('drop-icon');
+    const clientError = document.getElementById('client-file-error');
+    const submitBtn = document.getElementById('scan-submit-btn');
+
+    function isEn() {
+        return window.StiksafeI18n && window.StiksafeI18n.getLang() === 'en';
+    }
 
     function updateLabel(file) {
         if (file) {
             const sizeMB = (file.size / 1024 / 1024).toFixed(2);
+            const tooLarge = file.size > MAX_BYTES;
             dropTitle.textContent = file.name;
-            fileName.textContent = 'Ukuran: ' + sizeMB + ' MB · Klik untuk ganti file';
-            dropArea.classList.add('selected');
-            dropIcon.innerHTML = '<span class="material-symbols-outlined" style="font-size:26px;color:#006948">check_circle</span>';
+
+            if (tooLarge) {
+                dropArea.classList.remove('selected');
+                dropArea.classList.add('invalid');
+                fileName.textContent = isEn()
+                    ? `Size: ${sizeMB} MB · Exceeds ${MAX_MB} MB limit`
+                    : `Ukuran: ${sizeMB} MB · Melebihi batas ${MAX_MB} MB`;
+                dropIcon.innerHTML = '<span class="material-symbols-outlined" style="font-size:26px;color:#ba1a1a">error</span>';
+                if (clientError) {
+                    clientError.textContent = isEn()
+                        ? `File size (${sizeMB} MB) exceeds the ${MAX_MB} MB maximum limit. Please choose a smaller file.`
+                        : `Ukuran file (${sizeMB} MB) melebihi batas maksimum ${MAX_MB} MB. Silakan pilih file yang lebih kecil.`;
+                    clientError.hidden = false;
+                }
+                if (submitBtn) submitBtn.disabled = true;
+            } else {
+                dropArea.classList.remove('invalid');
+                dropArea.classList.add('selected');
+                fileName.textContent = isEn()
+                    ? `Size: ${sizeMB} MB · Click to change file`
+                    : `Ukuran: ${sizeMB} MB · Klik untuk ganti file`;
+                dropIcon.innerHTML = '<span class="material-symbols-outlined" style="font-size:26px;color:#006948">check_circle</span>';
+                if (clientError) {
+                    clientError.textContent = '';
+                    clientError.hidden = true;
+                }
+                if (submitBtn) submitBtn.disabled = false;
+            }
         } else {
-            dropTitle.textContent = 'Tarik & lepaskan file di sini';
-            fileName.innerHTML = 'atau <span class="drop-link">telusuri file dari perangkat</span>';
-            dropArea.classList.remove('selected');
+            dropTitle.textContent = isEn() ? 'Drag & drop file here' : 'Tarik & lepaskan file di sini';
+            fileName.innerHTML = isEn()
+                ? 'or <span class="drop-link">browse file from device</span>'
+                : 'atau <span class="drop-link">telusuri file dari perangkat</span>';
+            dropArea.classList.remove('selected', 'invalid');
             dropIcon.innerHTML = '<span class="material-symbols-outlined" style="font-size:26px">cloud_upload</span>';
+            if (clientError) {
+                clientError.textContent = '';
+                clientError.hidden = true;
+            }
+            if (submitBtn) submitBtn.disabled = false;
         }
+    }
+
+    if (scanForm) {
+        scanForm.addEventListener('submit', (e) => {
+            const file = fileInput.files && fileInput.files[0];
+            if (file && file.size > MAX_BYTES) {
+                e.preventDefault();
+                updateLabel(file);
+            }
+        });
     }
 
     fileInput.addEventListener('change', function () {

@@ -25,10 +25,11 @@
             position: relative;
             background: #131924;
             color: #f8fafc;
-            padding: 40px 48px;
+            padding: 36px 48px 32px;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
+            justify-content: flex-start;
+            gap: 36px;
             overflow: hidden;
         }
         .auth-aside-dots {
@@ -49,40 +50,41 @@
         .auth-brand-row {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 18px;
             flex-wrap: wrap;
         }
         .auth-brand {
             display: inline-flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             font-family: 'Plus Jakarta Sans', sans-serif;
             font-weight: 800;
-            font-size: 17px;
+            font-size: 23px;
             letter-spacing: 0.04em;
             color: #ffffff;
         }
         .auth-brand img {
-            width: 36px;
-            height: 36px;
+            width: 48px;
+            height: 48px;
             object-fit: contain;
         }
         .auth-brand em { color: #ff7a33; font-style: normal; }
-        .auth-brand-div { width: 1px; height: 22px; background: rgba(255, 255, 255, 0.16); }
+        .auth-brand-div { width: 1px; height: 34px; background: rgba(255, 255, 255, 0.2); }
         .auth-school {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 11px;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 10.5px;
-            letter-spacing: 0.08em;
-            color: #94a3b8;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.07em;
+            color: #cbd5e1;
         }
-        .auth-school img { width: 22px; height: 24px; object-fit: contain; }
+        .auth-school img { width: 36px; height: 40px; object-fit: contain; }
 
         .auth-aside-mid {
             max-width: 420px;
-            padding: 32px 0;
+            padding: 0;
         }
         .auth-aside-tag {
             display: inline-flex;
@@ -139,6 +141,8 @@
         }
 
         .auth-aside-foot {
+            margin-top: auto;
+            padding-top: 24px;
             font-family: 'JetBrains Mono', monospace;
             font-size: 11px;
             color: #64748b;
@@ -202,7 +206,7 @@
             font-size: 11px;
             font-weight: 600;
             letter-spacing: 0.06em;
-            color: #a33900;
+            color: #f97316;
         }
         .auth-form-box h1 {
             margin: 8px 0 8px;
@@ -213,7 +217,7 @@
             letter-spacing: -0.025em;
             color: #191c1e;
         }
-        .auth-form-box h1 span { color: #a33900; }
+        .auth-form-box h1 span { color: #f97316; }
         .muted { color: #565e74; font-size: 14px; line-height: 1.6; }
 
         .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
@@ -233,8 +237,8 @@
         .field input:focus {
             outline: none;
             background: #ffffff;
-            border-color: #a33900;
-            box-shadow: 0 0 0 3px rgba(163, 57, 0, 0.1);
+            border-color: #f97316;
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.14);
         }
         .field small { color: #64748b; font-size: 12px; }
         .error { color: #ba1a1a; font-size: 12.5px; font-weight: 500; }
@@ -274,7 +278,7 @@
         body.dark-mode .auth-back { color:#cbd5e1; }
         body.dark-mode .auth-back:hover { background:#1e293b; color:#fff; }
         body.dark-mode .auth-form-box h1 { color:#f8fafc; }
-        body.dark-mode .eyebrow, body.dark-mode .auth-form-box h1 span { color:#ff7b00; }
+        body.dark-mode .eyebrow, body.dark-mode .auth-form-box h1 span { color: #ff7b00 !important; }
         body.dark-mode .muted, body.dark-mode .field label, body.dark-mode .field small { color:#94a3b8; }
         body.dark-mode .field input { background:#101722; border-color:#2a384e; color:#f8fafc; }
         body.dark-mode .field input:focus { background:#101722; border-color:#ff7b00; box-shadow:0 0 0 3px rgba(249,115,22,.18); }
@@ -283,6 +287,28 @@
 
         .auth-mobile-foot {
             display: none;
+        }
+
+        /* Compact desktop register form so entire form + buttons fit in 1 viewport without scrolling */
+        @media (min-width: 961px) {
+            .auth-main { padding: 20px 52px 18px; }
+            .auth-topbar { margin-bottom: 8px; }
+            .auth-form-center { padding: 4px 0 10px; }
+            .auth-form-box.wide h1 {
+                font-size: clamp(22px, 2.2vw, 27px);
+                margin: 4px 0 5px;
+                line-height: 1.14;
+            }
+            .auth-form-box.wide .muted { font-size: 13px; margin-bottom: 12px !important; }
+            .auth-form-box.wide .form-grid { gap: 10px 14px; }
+            .auth-form-box.wide .field { gap: 4px; }
+            .auth-form-box.wide .field label { font-size: 11px; }
+            .auth-form-box.wide .field input { padding: 8.5px 12px; font-size: 13.5px; }
+            .auth-form-box.wide .password-control input { padding-right: 42px; }
+            .auth-form-box.wide .password-toggle { bottom: 3px; width: 30px; height: 30px; }
+            .auth-form-box.wide .field small { font-size: 11px; }
+            .auth-form-box.wide .actions { margin-top: 14px; }
+            .auth-form-box.wide .btn { padding: 9.5px 16px; font-size: 13.5px; }
         }
 
         @media (max-width: 960px) {
@@ -297,6 +323,12 @@
                 justify-content: center;
                 border-bottom: 1px solid rgba(255, 255, 255, 0.08);
             }
+            .auth-brand-row { gap: 14px; }
+            .auth-brand { font-size: 17px; gap: 10px; }
+            .auth-brand img { width: 34px; height: 34px; }
+            .auth-brand-div { height: 22px; }
+            .auth-school { font-size: 10.5px; font-weight: 400; gap: 8px; color: #94a3b8; }
+            .auth-school img { width: 22px; height: 24px; }
             .auth-aside-mid, .auth-aside-foot { display: none; }
             .auth-main {
                 flex: 1 1 auto;

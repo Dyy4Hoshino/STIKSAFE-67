@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Scan;
+use App\Models\SystemSetting;
 use App\Rules\ValidScanFile;
 use App\Services\CreateScanService;
 use App\Services\ScanEngine\HttpScanEngineClient;
@@ -14,21 +15,38 @@ use Illuminate\Support\Str;
 
 class ScanController extends Controller
 {
+    private function maxFileSizeMb(): int
+    {
+        try {
+            $value = SystemSetting::query()
+                ->where('setting_key', 'scan.max_file_size_mb')
+                ->value('setting_value');
+            $mb = is_numeric($value) ? (int) $value : 25;
+
+            return max(1, min(100, $mb));
+        } catch (\Throwable) {
+            return 25;
+        }
+    }
+
     public function create(): View
     {
         return view('user.scan.create', [
             'idempotencyKey' => (string) Str::uuid(),
+            'maxFileSizeMb' => $this->maxFileSizeMb(),
         ]);
     }
 
     public function store(Request $request, CreateScanService $createScan): RedirectResponse
     {
+        $maxMb = $this->maxFileSizeMb();
+
         $request->validate([
-            'file' => ['bail', 'required', 'file', 'max:25600', new ValidScanFile()],
+            'file' => ['bail', 'required', 'file', 'max:' . ($maxMb * 1024), new ValidScanFile()],
         ], [
             'file.required' => 'File wajib diunggah.',
             'file.file' => 'Upload file tidak valid.',
-            'file.max' => 'Ukuran file maksimum 25 MB.',
+            'file.max' => "Ukuran file maksimum {$maxMb} MB.",
         ]);
 
         $scan = $createScan->create($request->user()->getKey(), $request->file('file'));

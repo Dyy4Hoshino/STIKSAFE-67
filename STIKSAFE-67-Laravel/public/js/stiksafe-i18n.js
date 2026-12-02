@@ -103,6 +103,15 @@
         'Kembali masuk': 'Back to sign in',
         'Kembali': 'Back',
         'KONFIRMASI AKSI': 'CONFIRM ACTION',
+        'Hapus riwayat scan?': 'Delete scan history?',
+        'Batalkan scan?': 'Cancel scan?',
+        'Riwayat akan dihapus dari akun Anda dan file asli segera dibersihkan. Tindakan ini tidak dapat dibatalkan.':
+            'History will be removed from your account and the original file will be purged immediately. This action cannot be undone.',
+        'Pemindaian berikut akan dihentikan dan tidak dapat dilanjutkan.':
+            'The following scan will be stopped and cannot be resumed.',
+        'NAMA FILE': 'FILENAME',
+        'Ya, hapus riwayat': 'Yes, delete history',
+        'Ya, batalkan scan': 'Yes, cancel scan',
         'Pemeriksaan awal keamanan file dan tautan berbasis machine learning tanpa menjalankan file di perangkat Anda.':
             'Early machine learning file and link security inspection without running files on your device.',
         'Analisis statis EMBER2024 & aturan dokumen': 'EMBER2024 static analysis & document rules',
@@ -512,6 +521,14 @@
         const pageMatch = trimmed.match(/^Halaman\s+(\d+)\s+dari\s+(\d+)$/);
         if (pageMatch) {
             return str.replace(trimmed, `Page ${pageMatch[1]} of ${pageMatch[2]}`);
+        }
+        const maksMatch = trimmed.match(/^Maks\s+(\d+)\s+MB$/);
+        if (maksMatch) {
+            return str.replace(trimmed, `Max ${maksMatch[1]} MB`);
+        }
+        const maksimumMatch = trimmed.match(/^Maksimum\s+(\d+)\s+MB$/);
+        if (maksimumMatch) {
+            return str.replace(trimmed, `Maximum ${maksimumMatch[1]} MB`);
         }
         if (trimmed.startsWith('Alasan: ')) {
             return str.replace('Alasan: ', 'Reason: ');
