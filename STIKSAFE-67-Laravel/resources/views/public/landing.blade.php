@@ -443,10 +443,11 @@
         body.dark-mode footer { background: rgba(15,23,42,.94) !important; border-color: #243247 !important; color: #cbd5e1; }
         body.dark-mode .brand-name, body.dark-mode h1, body.dark-mode .section-heading, body.dark-mode .feature h3 { color: #f8fafc !important; }
         body.dark-mode .brand-caption, body.dark-mode nav, body.dark-mode .intro, body.dark-mode .section-copy, body.dark-mode .feature p, body.dark-mode .about-strip p, body.dark-mode footer { color: #94a3b8 !important; }
-        body.dark-mode .brand-name span, body.dark-mode h1 span, body.dark-mode nav a:hover { color: #ff7b00 !important; }
+        body.dark-mode .brand-name span, body.dark-mode h1 span, body.dark-mode nav a:not(.primary):hover { color: #ff7b00 !important; }
         body.dark-mode .hero-band { background: transparent !important; border-color: #243247 !important; }
         body.dark-mode .button:not(.primary), body.dark-mode .landing-theme-toggle, body.dark-mode .landing-lang-toggle, body.dark-mode .mobile-theme-btn, body.dark-mode .mobile-lang-btn, body.dark-mode .mobile-login-btn { background: #1e293b !important; border-color: #334155 !important; color: #f1f5f9 !important; }
-        body.dark-mode .button.primary { background: #ff6a00 !important; border-color: #ff6a00 !important; }
+        body.dark-mode .button.primary { background: #ff6a00 !important; border-color: #ff6a00 !important; color: #ffffff !important; }
+        body.dark-mode .button.primary:hover { background: #ea580c !important; border-color: #ea580c !important; color: #ffffff !important; }
         body.dark-mode .feature, body.dark-mode .about-strip { background: #131924 !important; border-color: #243247 !important; box-shadow: 0 5px 18px rgba(0,0,0,.25); }
         body.dark-mode .feature-mark { background: #2a1b12 !important; color: #ff9a3d !important; }
         body.dark-mode .visual-card { background: #131924 !important; border-color: #2a384e !important; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
@@ -492,6 +493,51 @@
         }
         @media (max-width: 359px) {
             .hero { grid-template-columns: 1fr; }
+        }
+
+        /* Desktop-only smooth entrance, scroll reveal & subtle parallax */
+        @media (min-width: 861px) and (prefers-reduced-motion: no-preference) {
+            @keyframes landingRevealUp {
+                from { opacity: 0; transform: translate3d(0, 22px, 0); }
+                to { opacity: 1; transform: translate3d(0, 0, 0); }
+            }
+            @keyframes landingCardIn {
+                from { opacity: 0; transform: translate3d(0, 24px, 0) scale(0.975); }
+                to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+            }
+            #hero-title {
+                animation: landingRevealUp 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+            }
+            .intro {
+                animation: landingRevealUp 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+            }
+            .hero-actions {
+                animation: landingRevealUp 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+            }
+            .microcopy {
+                animation: landingRevealUp 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
+            }
+            .visual-card {
+                animation: landingCardIn 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+            }
+
+            html.sr-ready .sr-item {
+                opacity: 0;
+                transform: translate3d(0, 26px, 0);
+                transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+                will-change: opacity, transform;
+            }
+            html.sr-ready .sr-item.sr-d1 { transition-delay: 0.08s; }
+            html.sr-ready .sr-item.sr-d2 { transition-delay: 0.16s; }
+            html.sr-ready .sr-item.is-visible {
+                opacity: 1;
+                transform: translate3d(0, 0, 0);
+            }
+            .hero-dots,
+            .parallax-hero-copy,
+            .parallax-hero-card {
+                will-change: transform;
+            }
         }
     </style>
 </head>
@@ -552,9 +598,9 @@
 
     <main>
         <div class="hero-band">
-            <div class="hero-dots bg-hero-dots" aria-hidden="true"></div>
+            <div class="hero-dots bg-hero-dots" id="parallax-hero-dots" aria-hidden="true"></div>
             <section class="site-shell hero" aria-labelledby="hero-title">
-                <div>
+                <div class="parallax-hero-copy" id="parallax-hero-copy">
                     <h1 id="hero-title">Kenali risiko.<br><span>Lindungi data.</span></h1>
                     <p class="intro">Periksa indikasi ancaman file melalui analisis keamanan berbasis machine learning. Tanpa menjalankan file. Hasil pemeriksaan membantu Anda mengambil langkah lebih aman.</p>
                     <div class="hero-actions">
@@ -568,7 +614,7 @@
                     </p>
                 </div>
 
-                <div class="visual-card" id="visual-radar-card" data-ml-status-url="{{ route('ml.status') }}" aria-label="Radar pemantauan status layanan ML STIKSAFE">
+                <div class="visual-card parallax-hero-card" id="visual-radar-card" data-ml-status-url="{{ route('ml.status') }}" aria-label="Radar pemantauan status layanan ML STIKSAFE">
                     <div class="visual-stage" id="visual-radar-stage">
                         <canvas id="stiksafe-radar-canvas" aria-hidden="true"></canvas>
                         <div class="radar-logo-core">
@@ -587,20 +633,22 @@
         </div>
 
         <section id="fitur" class="site-shell section" aria-labelledby="features-title">
-            <h2 id="features-title" class="section-heading">Pemeriksaan berlapis</h2>
-            <p class="section-copy">Indikasi awal untuk membantu mengenali file berisiko sebelum dibuka.</p>
+            <div class="sr-item">
+                <h2 id="features-title" class="section-heading">Pemeriksaan berlapis</h2>
+                <p class="section-copy">Indikasi awal untuk membantu mengenali file berisiko sebelum dibuka.</p>
+            </div>
             <div class="feature-grid">
-                <article class="feature">
+                <article class="feature sr-item">
                     <span class="feature-mark">01 / CONTENT</span>
                     <h3>Analisis statis</h3>
                     <p>Periksa karakteristik file tanpa mengeksekusinya di perangkat Anda.</p>
                 </article>
-                <article class="feature">
+                <article class="feature sr-item sr-d1">
                     <span class="feature-mark">02 / CLASSIFICATION</span>
                     <h3>Klasifikasi risiko</h3>
                     <p>Hasil model memberi indikasi aman, mencurigakan, berbahaya, atau belum diketahui.</p>
                 </article>
-                <article class="feature">
+                <article class="feature sr-item sr-d2">
                     <span class="feature-mark">03 / HISTORY</span>
                     <h3>Riwayat pemindaian</h3>
                     <p>Simpan dan tinjau hasil pemeriksaan melalui akun Anda.</p>
@@ -609,7 +657,7 @@
         </section>
 
         <section id="tentang" class="site-shell section" aria-labelledby="about-title">
-            <div class="about-strip">
+            <div class="about-strip sr-item">
                 <div>
                     <h2 id="about-title" class="section-heading">Tentang STIKSAFE</h2>
                     <p>STIKSAFE-67 adalah alat bantu pemeriksaan awal keamanan file, dikembangkan untuk lingkungan SMK Negeri 1 Mas Ubud.</p>
@@ -922,6 +970,52 @@
                     setTheme(dark);
                 });
             });
+        })();
+        (() => {
+            const isDesktop = window.matchMedia('(min-width: 861px)').matches;
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!isDesktop || reduced) return;
+
+            // Scroll reveal for below-the-fold sections
+            document.documentElement.classList.add('sr-ready');
+            const items = document.querySelectorAll('.sr-item');
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        entry.target.classList.toggle('is-visible', entry.isIntersecting);
+                    });
+                }, { threshold: 0.12, rootMargin: '0px 0px -24px 0px' });
+                items.forEach((el) => observer.observe(el));
+            } else {
+                items.forEach((el) => el.classList.add('is-visible'));
+            }
+
+            // Subtle smooth parallax on desktop hero while scrolling
+            const dots = document.getElementById('parallax-hero-dots');
+            const heroCopy = document.getElementById('parallax-hero-copy');
+            const heroCard = document.getElementById('visual-radar-card');
+            let ticking = false;
+
+            function updateParallax() {
+                ticking = false;
+                if (!window.matchMedia('(min-width: 861px)').matches) {
+                    if (dots) dots.style.transform = '';
+                    if (heroCopy) heroCopy.style.transform = '';
+                    if (heroCard) heroCard.style.transform = '';
+                    return;
+                }
+                const y = Math.min(window.scrollY || 0, 520);
+                if (dots) dots.style.transform = `translate3d(0, ${(y * 0.18).toFixed(1)}px, 0)`;
+                if (heroCopy) heroCopy.style.transform = `translate3d(0, ${(y * 0.045).toFixed(1)}px, 0)`;
+                if (heroCard) heroCard.style.transform = `translate3d(0, ${(y * -0.055).toFixed(1)}px, 0)`;
+            }
+
+            window.addEventListener('scroll', () => {
+                if (!ticking) {
+                    ticking = true;
+                    requestAnimationFrame(updateParallax);
+                }
+            }, { passive: true });
         })();
     </script>
     <script src="{{ asset('js/stiksafe-i18n.js') }}" defer></script>
