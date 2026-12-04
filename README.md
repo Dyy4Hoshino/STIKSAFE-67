@@ -131,8 +131,8 @@ php artisan queue:work --queue=scans
 
 | Role | Email | Password |
 |---|---|---|
-| 👑 **Administrator** | `adminstiksafe@stiksafe.local` | `TuDeYa22` |
-| 👤 **User Biasa** | `userstiksafe@stiksafe.local` | `UserStikSafe2026!` |
+| 👑 **Administrator** | `adminstiksafe@gmail.com` | `stiksafe.admin` |
+| 👤 **User Biasa** | `userstisafe@gmail.com` | `stiksafe.user` |
 
 ---
 
