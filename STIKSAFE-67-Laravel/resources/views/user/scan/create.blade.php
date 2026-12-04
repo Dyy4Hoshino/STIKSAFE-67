@@ -484,6 +484,7 @@ function switchTab(type) {
     let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
         const rect = canvas.getBoundingClientRect();
         w = Math.max(1, rect.width);
         h = Math.max(1, rect.height);
@@ -493,6 +494,9 @@ function switchTab(type) {
     }
     resize();
     window.addEventListener('resize', resize);
+    if ('ResizeObserver' in window && canvas.parentElement) {
+        new ResizeObserver(resize).observe(canvas.parentElement);
+    }
 
     // Dispersed 3D molecular lattice using wide radial disperse trajectories + smooth rotation
     const N = 64;

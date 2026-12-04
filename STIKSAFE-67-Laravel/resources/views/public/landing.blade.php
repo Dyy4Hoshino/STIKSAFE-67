@@ -12,12 +12,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css'])
     <style>
-        html { scroll-behavior: smooth; }
+        html { scroll-behavior: smooth; overflow-x: clip; }
         #fitur { scroll-margin-top: 84px; }
         body {
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            overflow-x: clip;
             background-color: #f5f7fa;
             background-image:
                 radial-gradient(circle at 10% 0%, rgba(163, 57, 0, 0.04) 0%, transparent 42%),
@@ -215,6 +216,7 @@
             align-items: center;
             padding: 44px 0 56px;
         }
+        .hero > * { min-width: 0; }
         h1 {
             max-width: 640px;
             margin: 0 0 16px;
@@ -464,10 +466,17 @@
 
         @media (max-width: 520px) {
             .site-shell { width: calc(100% - 24px); }
-            .topbar { min-height: 58px; }
+            .topbar { min-height: 56px; gap: 8px; }
+            .brand-group { gap: 8px; min-width: 0; }
+            .brand-logo { width: 30px; height: 30px; flex-shrink: 0; }
+            .brand-name { font-size: 15px; }
             .brand-caption { display: none; }
+            .mobile-header-actions { gap: 6px; flex-shrink: 0; }
+            .mobile-lang-btn { height: 32px; padding: 0 7px; font-size: 10.5px; gap: 4px; }
+            .mobile-theme-btn { width: 32px; height: 32px; }
+            .mobile-login-btn { padding: 6px 9px; font-size: 11.5px; gap: 4px; }
             .hero {
-                grid-template-columns: 1.12fr 0.88fr;
+                grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
                 gap: 12px;
                 padding: 34px 0 32px;
             }
@@ -484,6 +493,7 @@
                 letter-spacing: 0.04em;
                 line-height: 1.4;
             }
+            .microcopy span { white-space: normal; }
             .microcopy-sep { display: none; }
             .visual-card { min-height: 196px; padding-bottom: 40px; }
             .visual-stage { height: 156px; }
@@ -707,6 +717,7 @@
             let width = 0, height = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
 
             function resize() {
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
                 const rect = canvas.getBoundingClientRect();
                 width = Math.max(1, rect.width);
                 height = Math.max(1, rect.height);
@@ -716,6 +727,9 @@
             }
             resize();
             window.addEventListener('resize', resize);
+            if ('ResizeObserver' in window) {
+                new ResizeObserver(resize).observe(stage);
+            }
 
             // Live ML status colors: Red (#BA1A1A) when offline, Green (#006948) when online
             const RED = { r: 186, g: 26, b: 26 };
@@ -1016,6 +1030,17 @@
                     requestAnimationFrame(updateParallax);
                 }
             }, { passive: true });
+            window.addEventListener('resize', () => {
+                if (!window.matchMedia('(min-width: 861px)').matches) {
+                    document.documentElement.classList.remove('sr-ready');
+                    if (dots) dots.style.transform = '';
+                    if (heroCopy) heroCopy.style.transform = '';
+                    if (heroCard) heroCard.style.transform = '';
+                } else {
+                    document.documentElement.classList.add('sr-ready');
+                    updateParallax();
+                }
+            });
         })();
     </script>
     <script src="{{ asset('js/stiksafe-i18n.js') }}" defer></script>
